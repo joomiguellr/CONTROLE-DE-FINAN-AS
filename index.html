@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Controle Financeiro</title>
+<meta name="claude:search" content="Aplicativo de controle financeiro pessoal em português: lançamentos de ativos (entradas) e passivos (saídas), fixos e esporádicos, categorias, estatísticas por período, simulador de viabilidade de empréstimo e projeções futuras. Visual claro e minimalista; dados guardados no próprio aparelho.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6f5e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Controle Financeiro">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f6f8f7;--card:#fff;--tx:#1d2b27;--mut:#6b7c76;--bd:#e3e9e6;--pri:#2f6f5e;--onp:#fff;--ok:#1f8f5f;--bad:#c4473a;--warn:#fff4e0;--warnb:#e0a030;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111a17;--card:#18231f;--tx:#e6efec;--mut:#93a59e;--bd:#2a3833;--pri:#5fb59d;--onp:#0d1713;--ok:#4cc38a;--bad:#ef7b6e;--warn:#3a2f17;--warnb:#a87a22;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#111a17;--card:#18231f;--tx:#e6efec;--mut:#93a59e;--bd:#2a3833;--pri:#5fb59d;--onp:#0d1713;--ok:#4cc38a;--bad:#ef7b6e;--warn:#3a2f17;--warnb:#a87a22;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:center;gap:10px;padding:18px 20px 0;max-width:1000px;margin:auto}
+h1{font-size:19px;margin:0;font-weight:650;letter-spacing:-.01em}
+nav{display:flex;gap:6px;overflow-x:auto;padding:14px 20px;max-width:1000px;margin:auto}
+nav button{background:transparent;color:var(--mut);border:0;border-radius:20px;white-space:nowrap}
+nav button.on{background:var(--pri);color:var(--onp)}
+main{max-width:1000px;margin:auto;padding:0 20px 40px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
+h3{margin:0 0 10px;font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.cards .card{margin:0}.cards span{color:var(--mut);font-size:13px;display:block}.cards b{font-size:21px}
+.a{color:var(--ok)}.p{color:var(--bad)}.mut{color:var(--mut)}
+input,select,button{font:inherit;padding:9px 11px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);min-width:0}
+button{background:var(--pri);color:var(--onp);border:0;cursor:pointer}
+button.g{background:transparent;color:var(--mut);border:1px solid var(--bd)}
+label{font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:3px}
+.ck{flex-direction:row;align-items:center;gap:6px;color:var(--tx)}.ck input{width:auto}
+.fm{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px;align-items:end}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.row h3{margin:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:14px}.two .card{margin:0}
+.bt{display:flex;justify-content:space-between;font-size:13px;margin-bottom:3px}.br{margin-bottom:12px}
+.br i{display:block;height:6px;border-radius:4px;background:var(--ok)}.br i.p{background:var(--bad)}
+.it,.it2{padding:10px 0;border-bottom:1px solid var(--bd)}.it{display:flex;align-items:center;gap:10px}.it>div:first-child{flex:1}
+small{display:block;color:var(--mut)}.ac{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}.sm{width:110px}
+.tag{background:#c4473a;color:#fff;font-size:10px;padding:2px 6px;border-radius:6px;letter-spacing:.04em;vertical-align:middle}
+.chip{font-size:12px;padding:2px 8px;border-radius:10px;border:1px solid var(--bd);display:inline-block;margin-top:4px}
+.chip.ok{color:var(--ok)}.chip.warn{color:var(--warnb)}
+.alert{background:var(--warn);border:1px solid var(--warnb);border-radius:12px;padding:12px 14px;margin-bottom:14px}
+.alert.v-ok{border-color:var(--ok)}.alert.v-bad{border-color:var(--bad)}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13.5px}
+td,th{padding:8px;text-align:right;border-bottom:1px solid var(--bd);white-space:nowrap}td:first-child,th:first-child{text-align:left}
+th{color:var(--mut);font-weight:500}.ch{width:100%;height:auto}
+#toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:20px;opacity:0;transition:.2s;pointer-events:none}#toast.on{opacity:1}
+</style></head><body>
+<header><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#2f6f5e"/><path d="M14 44l12-12 8 8 16-18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>Controle Financeiro</h1></header>
+<nav><button data-t="painel" onclick="go('painel')">Painel</button><button data-t="lanc" onclick="go('lanc')">Lançamentos</button><button data-t="fixos" onclick="go('fixos')">Fixos</button><button data-t="ln" onclick="go('ln')">Empréstimos</button><button data-t="emp" onclick="go('emp')">Viabilidade de empréstimo</button><button data-t="proj" onclick="go('proj')">Projeções</button></nav>
+<main id="app"></main><datalist id="cats"></datalist><div id="toast"></div>
+<script>
+const K='cf_v1',S='cf_sim',CATS=['Alimentação','Moradia','Saúde','Transporte','Educação','Lazer','Contas e serviços','Compras','Salário','Investimentos','Outros'];
+const $=s=>document.querySelector(s),f=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const uid=()=>Math.random().toString(36).slice(2,9),z=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()),ym=d=>iso(d).slice(0,7);
+const pdt=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d||1)};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dm=s=>pdt(s).toLocaleDateString('pt-BR'),mf=m=>pdt(m+'-01').toLocaleDateString('pt-BR',{month:'short',year:'2-digit'});
+const addM=(m,k)=>{const[y,o]=m.split('-').map(Number);return ym(new Date(y,o-1+k,1))};
+function load(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+function save(){try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}}
+function svM(){try{localStorage.setItem(S,JSON.stringify(M))}catch(e){}}
+function toast(m){const e=$('#toast');e.textContent=m;e.className='on';setTimeout(()=>e.className='',2300)}
+let D=load(K,{tx:[],fx:[]});D.tx=D.tx||[];D.fx=D.fx||[];D.pj=D.pj||{n:12,avg:true,it:[]};D.ln=D.ln||[];
+const T=iso(new Date()),CM=T.slice(0,7);
+let V={t:'painel',p:'mes',ref:T,c1:T,c2:T,fm:CM};
+const act=(x,m)=>m>=x.s&&(!x.e||m<=x.e)&&!(x.sk||[]).includes(m);
+const sum=l=>l.reduce((s,x)=>s+(x.type=='a'?x.val:-x.val),0),tot=(l,t)=>l.filter(x=>x.type==t).reduce((s,x)=>s+x.val,0);
+function mkSim(){return{it:D.fx.filter(x=>x.s<=CM&&(!x.e||x.e>=CM)).map(x=>({id:uid(),type:x.type,desc:x.desc,val:x.val})).concat(D.ln.filter(l=>l.s<=CM&&addM(l.s,l.n-1)>=CM).map(l=>({id:uid(),type:'p',desc:'Parcela: '+l.desc,val:pmt(l)}))),ln:{v:20000,r:1.8,n:24,b:0}}}
+let M=load(S,null)||mkSim();
+function occ(a,b){const r=D.tx.filter(t=>t.date>=a&&t.date<=b).map(t=>({...t}));let m=a.slice(0,7);const e=b.slice(0,7);
+ while(m<=e){const[y,o]=m.split('-').map(Number),dim=new Date(y,o,0).getDate();
+  D.fx.forEach(x=>{if(act(x,m)){const dt=m+'-'+z(Math.min(x.d||1,dim));if(dt>=a&&dt<=b)r.push({...x,date:dt,fx:1})}});m=addM(m,1)}
+ return r.concat(lnOcc(a,b))}
+function range(p,ref,c1,c2){const d=pdt(ref),y=d.getFullYear(),m=d.getMonth();let a,b;
+ if(p=='dia')a=b=d;else if(p=='semana'){const w=(d.getDay()+6)%7;a=new Date(y,m,d.getDate()-w);b=new Date(y,m,d.getDate()-w+6)}
+ else if(p=='mes'){a=new Date(y,m,1);b=new Date(y,m+1,0)}else if(p=='tri'){const q=Math.floor(m/3)*3;a=new Date(y,q,1);b=new Date(y,q+3,0)}
+ else if(p=='sem'){const q=m<6?0:6;a=new Date(y,q,1);b=new Date(y,q+6,0)}else if(p=='ano'){a=new Date(y,0,1);b=new Date(y,11,31)}else return[c1,c2];
+ return[iso(a),iso(b)]}
+function shift(k){const d=pdt(V.ref),n={dia:[0,1],semana:[0,7],mes:[1,0],tri:[3,0],sem:[6,0],ano:[12,0]}[V.p];V.ref=iso(new Date(d.getFullYear(),d.getMonth()+k*n[0],d.getDate()+k*n[1]));R()}
+const form=(p,x='',nc)=>`<div class=fm><select id=${p}t><option value=a>Ativo (entrada)</option><option value=p>Passivo (saída)</option></select><input id=${p}d placeholder="Descrição">${nc?'':`<input id=${p}c list=cats placeholder="Categoria">`}<input id=${p}v type=number step=0.01 min=0 placeholder="Valor (R$)">${x}</div>`;
+const rd=p=>{const g=i=>{const e=$('#'+p+i);return e?e.value.trim():''};return{type:g('t'),desc:g('d'),cat:g('c'),val:parseFloat(g('v'))}};
+const ok=o=>o.desc&&o.val>0;
+const row=x=>`<div class=it><div><b>${esc(x.desc)}</b>${x.loan?' <span class=tag>EMPRÉSTIMO</span>':''}<small>${esc(x.cat||'Sem categoria')} · ${dm(x.date)}</small></div><b class=${x.type}>${x.type=='a'?'+':'−'}${f(x.val)}</b><button class=g onclick="rm('tx','${x.id}')">✕</button></div>`;
+function bars(l,t){const g={};l.filter(x=>x.type==t).forEach(x=>{const k=x.cat||'Sem categoria';g[k]=(g[k]||0)+x.val});const T2=Object.values(g).reduce((a,b)=>a+b,0)||1;
+ return Object.entries(g).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class=br><div class=bt><span>${esc(k)}</span><b>${f(v)} · ${Math.round(v/T2*100)}%</b></div><i class=${t} style="width:${v/T2*100}%"></i></div>`).join('')||'<p class=mut>Sem dados no período.</p>'}
+function vPainel(){const[a,b]=range(V.p,V.ref,V.c1,V.c2),o=occ(a,b),A=tot(o,'a'),P=tot(o,'p'),L=o.filter(x=>x.loan),Ls=L.reduce((s,x)=>s+x.val,0),fx=o.filter(x=>x.fx),sp=o.filter(x=>!x.fx);
+ const opts=[['dia','Diário'],['semana','Semanal'],['mes','Mensal'],['tri','Trimestral'],['sem','Semestral'],['ano','Anual'],['custom','Personalizado']];
+ return`<div class=row><select onchange="set('p',this.value)">${opts.map(([k,n])=>`<option value=${k} ${V.p==k?'selected':''}>${n}</option>`).join('')}</select>${V.p=='custom'?`<input type=date value=${V.c1} onchange="set('c1',this.value)"><input type=date value=${V.c2} onchange="set('c2',this.value)">`:`<button class=g onclick="shift(-1)">‹</button><input type=date value=${V.ref} onchange="set('ref',this.value)"><button class=g onclick="shift(1)">›</button>`}<span class=mut>${dm(a)} a ${dm(b)}</span></div>
+${L.length?`<div class=alert><b>⚠ Empréstimos no período:</b> recebido ${f(tot(L,'a'))} (ativo) · parcelas ${f(tot(L,'p'))} (passivo).</div>`:''}
+<div class=cards><div class=card><span>Ativos</span><b class=a>${f(A)}</b></div><div class=card><span>Passivos</span><b class=p>${f(P)}</b></div><div class=card><span>Saldo do período</span><b class=${A-P<0?'p':'a'}>${f(A-P)}</b></div></div>
+<div class=two><div class=card><h3>Passivos por categoria</h3>${bars(o,'p')}</div><div class=card><h3>Ativos por categoria</h3>${bars(o,'a')}</div></div>
+<div class=card><h3>Fixos × esporádicos</h3><p class=mut>Fixos: <span class=a>${f(tot(fx,'a'))}</span> de ativos · <span class=p>${f(tot(fx,'p'))}</span> de passivos<br>Esporádicos: <span class=a>${f(tot(sp,'a'))}</span> de ativos · <span class=p>${f(tot(sp,'p'))}</span> de passivos</p></div>`}
+function vLanc(){return`<div class=card><h3>Novo lançamento esporádico</h3>${form('l',`<input id=ldt type=date value=${T}>`)}<button onclick="addTx()">Adicionar</button></div>
+<div class=card><h3>Lançamentos</h3>${D.tx.length?[...D.tx].sort((a,b)=>a.date<b.date?1:-1).slice(0,200).map(row).join(''):'<p class=mut>Nenhum lançamento ainda.</p>'}</div>`}
+function vFix(){const m=V.fm,st=x=>m<x.s||(x.e&&m>x.e)?['Fora do período','']:(x.sk||[]).includes(m)?['Não ocorreu neste mês','warn']:['Ocorre neste mês','ok'];
+ return`<div class=card><h3>Novo lançamento fixo</h3>${form('f',`<input id=fdy type=number min=1 max=31 placeholder="Dia do mês" value=5><label>Início<input id=fs type=month value=${m}></label><label>Término (vazio = indefinido)<input id=fe type=month></label>`)}<button onclick="addFx()">Cadastrar</button></div>
+<div class=card><div class=row><h3>Situação em</h3><input type=month value=${m} onchange="set('fm',this.value)"></div>${D.fx.map(x=>{const[s,c]=st(x),on=s!='Fora do período';return`<div class=it2><b>${esc(x.desc)}</b> ${x.loan?'<span class=tag>EMPRÉSTIMO</span>':''}<small>${esc(x.cat||'Sem categoria')} · todo dia ${x.d} · desde ${mf(x.s)} · ${x.e?'até '+mf(x.e):'prazo indefinido'}</small><span class="chip ${c}">${s}</span><div class=ac><input class=sm type=number step=0.01 value=${x.val} onchange="upd('${x.id}',this.value)"><b class=${x.type}>${x.type=='a'?'Ativo':'Passivo'}</b>${on?`<button class=g onclick="skip('${x.id}','${m}')">${s[0]=='N'?'Voltou a ocorrer':'Não ocorreu neste mês'}</button><button class=g onclick="endFx('${x.id}','${m}')">Deixou de existir a partir daqui</button>`:''}${x.e?`<button class=g onclick="openFx('${x.id}')">Tornar indefinido</button>`:''}<button class=g onclick="rm('fx','${x.id}')">✕</button></div></div>`}).join('')||'<p class=mut>Nenhum fixo cadastrado.</p>'}<p class=mut>Alterar o valor vale para todos os meses do item.</p></div>`}
+function vEmp(){const L=M.ln,r=L.r/100,n=Math.min(480,Math.max(1,Math.round(L.n))),pm=r?L.v*r/(1-Math.pow(1+r,-n)):L.v/n,ren=tot(M.it,'a'),des=tot(M.it,'p');
+ let acc=L.b,min=Infinity;const rows=[];
+ for(let i=1;i<=n;i++){const s=ren-des-pm;acc+=s;min=Math.min(min,s);rows.push(`<tr><td>${i} · ${mf(addM(CM,i))}</td><td>${f(ren)}</td><td>${f(des)}</td><td>${f(pm)}</td><td class=${s<0?'p':'a'}>${f(s)}</td><td class=${acc<0?'p':''}>${f(acc)}</td></tr>`)}
+ const pc=ren?pm/ren*100:100,v=min<0?['bad','Inviável: o saldo mensal fica negativo durante o empréstimo.']:pc>30?['warn','Atenção: a parcela compromete mais de 30% da renda fixa.']:['ok','Viável com os valores informados.'];
+ return`<div class="alert"><b>Simulação.</b> Nada aqui altera o seu controle financeiro. Parcelas fixas (sistema Price) sobre os ativos e passivos fixos abaixo.</div>
+<div class=card><h3>Empréstimo</h3><div class=fm><label>Valor (R$)<input type=number value=${L.v} onchange="lnSet('v',this.value)"></label><label>Juros (% ao mês)<input type=number step=0.01 value=${L.r} onchange="lnSet('r',this.value)"></label><label>Parcelas (meses)<input type=number value=${L.n} onchange="lnSet('n',this.value)"></label><label>Saldo inicial (R$)<input type=number value=${L.b} onchange="lnSet('b',this.value)"></label></div></div>
+<div class=card><div class=row><h3>Ativos e passivos fixos da simulação</h3><button class=g onclick="resetSim()">Recarregar dos fixos reais</button></div>${form('s','<button onclick="addSm()">Incluir</button>',1)}${M.it.map(x=>`<div class=it><div><b>${esc(x.desc)}</b></div><input type=number step=0.01 class=sm value=${x.val} onchange="smSet('${x.id}',this.value)"><b class=${x.type}>${x.type=='a'?'Ativo':'Passivo'}</b><button class=g onclick="smRm('${x.id}')">✕</button></div>`).join('')||'<p class=mut>Sem itens.</p>'}</div>
+<div class="alert v-${v[0]}"><b>${v[1]}</b></div>
+<div class=cards><div class=card><span>Parcela mensal</span><b>${f(pm)}</b></div><div class=card><span>Total pago</span><b>${f(pm*n)}</b></div><div class=card><span>Juros totais</span><b class=p>${f(pm*n-L.v)}</b></div><div class=card><span>Renda comprometida</span><b>${ren?pc.toFixed(1)+'%':'—'}</b></div></div>
+<div class=card><h3>Mês a mês</h3><div class=tw><table><tr><th>Mês</th><th>Ativos</th><th>Passivos</th><th>Parcela</th><th>Saldo do mês</th><th>Acumulado</th></tr>${rows.join('')}</table></div></div>`}
+const bal=()=>{const mn=[...D.tx.map(t=>t.date),...D.fx.map(x=>x.s+'-01'),...D.ln.map(l=>l.d0<l.s+'-01'?l.d0:l.s+'-01')].sort()[0];if(!mn)return 0;const d=new Date();return sum(occ(mn,iso(new Date(d.getFullYear(),d.getMonth()+1,0))))};
+function avg(t){const d=new Date(),a=addM(CM,-3)+'-01',b=iso(new Date(d.getFullYear(),d.getMonth(),0));return D.tx.filter(x=>x.type==t&&!x.loan&&x.date>=a&&x.date<=b).reduce((s,x)=>s+x.val,0)/3}
+function proj(){const P=D.pj,aa=P.avg?avg('a'):0,ap=P.avg?avg('p'):0,b0=bal(),c1=addM(CM,1),lim=addM(CM,120);
+ let st=c1,end=addM(CM,+P.n||12);if(P.n=='custom'){st=P.c1&&P.c1>c1?P.c1:c1;end=P.c2||addM(CM,12)}
+ if(end>lim)end=lim;if(end<st)end=st;
+ let acc=b0,s0=b0,m=c1;const rows=[];
+ while(m<=end){let a=aa,p=ap;
+  D.fx.forEach(x=>{if(act(x,m)){if(x.type=='a')a+=x.val;else p+=x.val}});
+  D.ln.forEach(l=>{if(l.d0.slice(0,7)==m)a+=l.v;if(m>=l.s&&m<=addM(l.s,l.n-1))p+=pmt(l)});
+  D.pj.it.forEach(x=>{const fin=x.e||(x.n?addM(x.m,x.n-1):'');if(x.k=='unico'?m==x.m:(m>=x.m&&(!fin||m<=fin))){if(x.type=='a')a+=x.val;else p+=x.val}});
+  acc+=a-p;if(m>=st)rows.push({m,a,p,s:a-p,acc});else s0=acc;m=addM(m,1)}
+ return{rows,b0,s0}}
+function chart(v){const W=640,H=170,mn=Math.min(0,...v),mx=Math.max(0,...v),r=(mx-mn)||1,y=x=>H-8-(x-mn)/r*(H-16),sx=i=>8+i*(W-16)/Math.max(v.length-1,1);
+ return`<svg viewBox="0 0 ${W} ${H}" class=ch><line x1="8" x2="${W-8}" y1="${y(0)}" y2="${y(0)}" stroke="var(--bd)" stroke-dasharray="4"/><polyline fill="none" stroke="var(--pri)" stroke-width="2.5" stroke-linejoin="round" points="${v.map((x,i)=>sx(i)+','+y(x)).join(' ')}"/></svg>`}
+function vProj(){const P=D.pj,{rows,s0}=proj(),neg=rows.find(x=>x.acc<0),mn=rows.reduce((a,x)=>x.acc<a.acc?x:a,rows[0]),last=rows[rows.length-1],med=rows.reduce((t,x)=>t+x.s,0)/rows.length;
+ return`<div class=card><div class=row><h3>Projeção do futuro</h3><select onchange="pjSet('n',this.value=='custom'?'custom':+this.value)">${[6,12,24,36,60].map(n=>`<option value=${n} ${P.n==n?'selected':''}>${n} meses</option>`).join('')}<option value=custom ${P.n=='custom'?'selected':''}>Personalizado</option></select>${P.n=='custom'?`<label>De<input type=month value=${P.c1||addM(CM,1)} onchange="pjSet('c1',this.value)"></label><label>Até<input type=month value=${P.c2||addM(CM,12)} onchange="pjSet('c2',this.value)"></label>`:''}<label class=ck><input type=checkbox ${P.avg?'checked':''} onchange="pjSet('avg',this.checked)"> Incluir média dos esporádicos dos últimos 3 meses</label></div><p class=mut>Soma os fixos cadastrados, a média opcional e os valores esperados abaixo. Itens mensais se repetem todo mês até o mês final (ou sem fim); itens únicos contam uma vez só.</p></div>
+<div class=cards><div class=card><span>Saldo no início do período</span><b class=${s0<0?'p':'a'}>${f(s0)}</b></div><div class=card><span>Resultado médio por mês</span><b class=${med<0?'p':'a'}>${f(med)}</b></div><div class=card><span>Menor saldo (${mf(mn.m)})</span><b class=${mn.acc<0?'p':'a'}>${f(mn.acc)}</b></div><div class=card><span>Saldo em ${mf(last.m)}</span><b class=${last.acc<0?'p':'a'}>${f(last.acc)}</b></div></div>
+<div class="alert v-${neg?'bad':'ok'}"><b>${neg?'O saldo previsto fica negativo a partir de '+mf(neg.m)+'.':'O saldo previsto se mantém positivo em todo o período.'}</b></div>
+<div class=card><h3>Saldo acumulado</h3>${chart(rows.map(x=>x.acc))}</div>
+<div class=card><h3>Gastos e rendas esperados</h3>${form('p',`<label>Recorrência<select id=pk><option value=mensal>Mensal (todo mês)</option><option value=unico>Único (uma vez)</option></select></label><label>Mês inicial<input id=pm type=month value=${addM(CM,1)}></label><label>Mês final (vazio = sem fim)<input id=pe type=month></label><button onclick="addPj()">Incluir</button>`,1)}${P.it.map(x=>{const fin=x.e||(x.n?addM(x.m,x.n-1):'');return`<div class=it><div><b>${esc(x.desc)}</b><small>${x.k=='unico'?'único em '+mf(x.m):'mensal de '+mf(x.m)+(fin?' até '+mf(fin):' sem fim')}</small></div><b class=${x.type}>${x.type=='a'?'+':'−'}${f(x.val)}</b><button class=g onclick="pjRm('${x.id}')">✕</button></div>`}).join('')}</div>
+<div class=card><h3>Mês a mês</h3><div class=tw><table><tr><th>Mês</th><th>Ativos</th><th>Passivos</th><th>Saldo do mês</th><th>Acumulado</th></tr>${rows.map(x=>`<tr><td>${mf(x.m)}</td><td>${f(x.a)}</td><td>${f(x.p)}</td><td class=${x.s<0?'p':'a'}>${f(x.s)}</td><td class=${x.acc<0?'p':''}>${f(x.acc)}</td></tr>`).join('')}</table></div></div>`}
+function pmt(l){const r=l.r/100;return Math.round((r?l.v*r/(1-Math.pow(1+r,-l.n)):l.v/l.n)*100)/100}
+const due=(l,m)=>{const[y,o]=m.split('-').map(Number);return m+'-'+z(Math.min(l.dy||1,new Date(y,o,0).getDate()))};
+function lnOcc(a,b){const o=[];D.ln.forEach(l=>{const B={cat:'Empréstimo',loan:1,ln:l.id};
+ if(l.d0>=a&&l.d0<=b)o.push({...B,id:l.id+'a',type:'a',desc:'Empréstimo: '+l.desc,val:l.v,date:l.d0});
+ for(let i=0;i<l.n;i++){const dt=due(l,addM(l.s,i));if(dt>=a&&dt<=b)o.push({...B,id:l.id+'p'+i,type:'p',desc:'Parcela '+(i+1)+'/'+l.n+' · '+l.desc,val:pmt(l),date:dt})}});return o}
+function sched(l){const r=l.r/100,p=pmt(l);let sd=l.v;return Array.from({length:l.n},(_,i)=>{const j=sd*r,am=p-j;sd-=am;return{i:i+1,m:addM(l.s,i),p,j,am,sd:Math.abs(sd)<.5?0:sd}})}
+function vLoan(){const L=D.ln;let tE=0,tP=0,tR=0;
+ const cards=L.map(l=>{const p=pmt(l),tt=p*l.n,paid=sched(l).filter(x=>due(l,x.m)<=T).length;tE+=l.v;tP+=tt;tR+=p*(l.n-paid);
+  return`<div class=card><div class=row><h3>${esc(l.desc)} <span class=tag>EMPRÉSTIMO</span></h3><button class=g onclick="rm('ln','${l.id}')">Excluir</button></div>
+<div class=cards><div class=card><span>Valor recebido (ativo em ${dm(l.d0)})</span><b class=a>${f(l.v)}</b></div><div class=card><span>Parcela mensal (passivo)</span><b class=p>${f(p)}</b></div><div class=card><span>Total a pagar</span><b>${f(tt)}</b></div><div class=card><span>Juros totais</span><b class=p>${f(tt-l.v)}</b></div></div>
+<p class=mut>Taxa de ${l.r.toLocaleString('pt-BR')}% ao mês · ${l.n} parcelas, vencendo todo dia ${l.dy} · pagamentos de ${mf(l.s)} a ${mf(addM(l.s,l.n-1))} · pagas ${paid}/${l.n} · restante a pagar ${f(p*(l.n-paid))}</p>
+<div class=br><i style="width:${paid/l.n*100}%"></i></div>
+<details><summary>Parcelas mês a mês</summary><div class=tw><table><tr><th>Parcela</th><th>Mês</th><th>Valor</th><th>Juros</th><th>Amortização</th><th>Saldo devedor</th></tr>${sched(l).map(x=>`<tr><td>${x.i}/${l.n}</td><td>${mf(x.m)}</td><td>${f(x.p)}</td><td>${f(x.j)}</td><td>${f(x.am)}</td><td>${f(x.sd)}</td></tr>`).join('')}</table></div></details></div>`}).join('');
+ return`<div class=alert><b>Empréstimos alimentam o painel automaticamente:</b> o valor recebido conta como ativo no mês do recebimento e cada parcela como passivo no seu mês (parcelas fixas, sistema Price). Empréstimos só podem ser cadastrados aqui.</div>
+<div class=card><h3>Novo empréstimo</h3><div class=fm><input id=nd placeholder="Descrição (ex.: Banco X)"><label>Valor recebido (R$)<input id=nv type=number step=0.01 min=0></label><label>Juros (% ao mês)<input id=nr type=number step=0.01 min=0></label><label>Nº de parcelas<input id=nn type=number min=1></label><label>Data do recebimento<input id=nt type=date value=${T}></label><label>Início dos pagamentos<input id=ns type=month value=${addM(CM,1)}></label><label>Dia de vencimento<input id=ny type=number min=1 max=31 value=5></label></div><button onclick="addLn()">Cadastrar empréstimo</button></div>
+${L.length?`<div class=cards><div class=card><span>Total emprestado</span><b class=a>${f(tE)}</b></div><div class=card><span>Total a pagar</span><b>${f(tP)}</b></div><div class=card><span>Restante a pagar</span><b class=p>${f(tR)}</b></div></div>`:'<p class=mut>Nenhum empréstimo cadastrado.</p>'}${cards}`}
+function go(t){V.t=t;R()}function set(k,v){V[k]=v;R()}
+function rm(a,id){D[a]=D[a].filter(x=>x.id!=id);save();R()}
+const noLn=o=>o.cat.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes('emprestimo')&&(toast('Empréstimos só podem ser cadastrados na aba Empréstimos'),1);
+function addTx(){const o=rd('l');if(!ok(o))return toast('Preencha descrição e valor');if(noLn(o))return;D.tx.push({id:uid(),...o,date:$('#ldt').value||T});save();R();toast('Lançamento adicionado')}
+function addFx(){const o=rd('f');if(!ok(o))return toast('Preencha descrição e valor');if(noLn(o))return;D.fx.push({id:uid(),...o,d:Math.min(31,Math.max(1,+$('#fdy').value||1)),s:$('#fs').value||V.fm,e:$('#fe').value||'',sk:[]});save();R();toast('Fixo cadastrado')}
+function addLn(){const g=i=>$('#'+i).value,d=g('nd').trim(),v=parseFloat(g('nv')),r=parseFloat(g('nr')),n=Math.round(+g('nn'));if(!d||!(v>0)||!(r>=0)||!(n>=1))return toast('Preencha descrição, valor, juros e parcelas');D.ln.push({id:uid(),desc:d,v,r,n,d0:g('nt')||T,s:g('ns')||addM(CM,1),dy:Math.min(31,Math.max(1,+g('ny')||5))});save();R();toast('Empréstimo cadastrado: ativo no recebimento e passivo nas parcelas')}
+const fxo=id=>D.fx.find(a=>a.id==id);
+function skip(id,m){const x=fxo(id);x.sk=x.sk||[];const i=x.sk.indexOf(m);i<0?x.sk.push(m):x.sk.splice(i,1);save();R()}
+function endFx(id,m){fxo(id).e=addM(m,-1);save();R()}
+function openFx(id){fxo(id).e='';save();R()}
+function upd(id,v){fxo(id).val=parseFloat(v)||0;save();R()}
+function addSm(){const o=rd('s');if(!ok(o))return toast('Preencha descrição e valor');M.it.push({id:uid(),type:o.type,desc:o.desc,val:o.val});svM();R()}
+function smSet(id,v){M.it.find(x=>x.id==id).val=parseFloat(v)||0;svM();R()}
+function smRm(id){M.it=M.it.filter(x=>x.id!=id);svM();R()}
+function lnSet(k,v){M.ln[k]=parseFloat(v)||0;svM();R()}
+function resetSim(){M=mkSim();svM();R();toast('Simulação recarregada')}
+function addPj(){const o=rd('p');if(!ok(o))return toast('Preencha descrição e valor');const m=$('#pm').value||addM(CM,1),e=$('#pe').value||'',k=$('#pk').value;if(k=='mensal'&&e&&e<m)return toast('O mês final é anterior ao inicial');D.pj.it.push({id:uid(),type:o.type,desc:o.desc,val:o.val,m,k,e:k=='mensal'?e:''});save();R();toast('Item incluído na projeção')}
+function pjSet(k,v){D.pj[k]=v;save();R()}
+function pjRm(id){D.pj.it=D.pj.it.filter(x=>x.id!=id);save();R()}
+const views={painel:vPainel,lanc:vLanc,fixos:vFix,emp:vEmp,ln:vLoan,proj:vProj};
+function R(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==V.t));$('#app').innerHTML=views[V.t]();
+ $('#cats').innerHTML=[...new Set([...CATS,...D.tx.map(x=>x.cat),...D.fx.map(x=>x.cat)])].filter(c=>c&&!/empr[eé]stimo/i.test(c)).map(c=>`<option value="${esc(c)}">`).join('')}
+R();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script></body></html>
